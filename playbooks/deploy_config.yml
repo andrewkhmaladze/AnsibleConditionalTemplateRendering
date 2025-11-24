@@ -1,0 +1,27 @@
+---
+- name: Deploy OS-dependent configuration file
+  hosts: all
+  become: yes
+  gather_facts: yes  # required for ansible_facts
+ 
+  vars_files:
+    - ../vars/app.yml
+ 
+  tasks:
+    - name: Ensure app directory exists
+      file:
+        path: "/etc/{{ app_name }}"
+        state: directory
+ 
+    - name: Deploy OS-dependent configuration
+      template:
+        src: ../templates/app.conf.j2
+        dest: "/etc/{{ app_name }}/app.conf"
+ 
+    - name: Show rendered file (for students)
+      command: cat /etc/{{ app_name }}/app.conf
+      register: conf_output
+      changed_when: false
+ 
+    - debug:
+        var: conf_output.stdout

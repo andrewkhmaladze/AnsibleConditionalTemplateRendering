@@ -1,0 +1,32 @@
+# Dynamic configuration for {{ app_name }}
+# Managed by Ansible
+# OS detected: {{ ansible_facts['os_family'] }}
+ 
+{% if ansible_facts['os_family'] == "Debian" %}
+# Debian-style configuration
+[service]
+name={{ app_name }}
+port={{ port }}
+log={{ log_level }}
+ 
+# Debian uses key=value formatting
+data_dir=/var/lib/{{ app_name }}
+cache_dir=/var/cache/{{ app_name }}
+ 
+{% elif ansible_facts['os_family'] == "RedHat" %}
+# RHEL-style configuration
+service_name="{{ app_name }}"
+service_port="{{ port }}"
+log_level="{{ log_level }}"
+ 
+# RHEL prefers YAML-like indentation
+paths:
+  data: "/var/mystack/data"
+  cache: "/var/mystack/cache"
+ 
+{% else %}
+# Default configuration for unknown OS families
+service={{ app_name }}
+port={{ port }}
+log={{ log_level }}
+{% endif %}
